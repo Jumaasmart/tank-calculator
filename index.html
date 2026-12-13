@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E5A32">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Tank Variance Calculator</title>
+<style>
+:root{
+  --bg:#F4F6F5; --card:#FFFFFF; --ink:#14201A; --muted:#566259; --line:#D5DCD8;
+  --accent:#0E5A32; --accent-ink:#FFFFFF; --head:#E3ECE7;
+  --good:#0B6B3A; --bad:#B3261E; --neutral:#566259; --input:#FFFFFF;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1612; --card:#18211C; --ink:#EAF1ED; --muted:#9BAAA1; --line:#2C3A32;
+    --accent:#58C48A; --accent-ink:#0F1612; --head:#1F2B24;
+    --good:#6DD79D; --bad:#FF8A80; --neutral:#9BAAA1; --input:#101813;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1612; --card:#18211C; --ink:#EAF1ED; --muted:#9BAAA1; --line:#2C3A32;
+  --accent:#58C48A; --accent-ink:#0F1612; --head:#1F2B24;
+  --good:#6DD79D; --bad:#FF8A80; --neutral:#9BAAA1; --input:#101813;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left))}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:2px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
+.seg label b{font-size:16px}
+.seg label span{font-size:13px;color:var(--muted)}
+.seg input:checked + label{border-color:var(--accent);background:var(--head)}
+.seg input:focus-visible + label{outline:3px solid var(--accent);outline-offset:2px}
+.mult{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.mult label{font-size:14px;color:var(--muted)}
+input[type=number]{width:100%;min-height:44px;padding:8px 10px;font:inherit;color:var(--ink);background:var(--input);border:1px solid var(--line);border-radius:8px;text-align:right}
+input[type=number]:focus{outline:3px solid var(--accent);outline-offset:1px}
+.mult input{width:110px}
+.grid{display:grid;grid-template-columns:70px repeat(3,minmax(0,1fr));gap:8px;align-items:center}
+.grid-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.grid .h{font-size:13px;font-weight:600;color:var(--muted);padding:4px 0}
+.grid .h.r,.grid .out{text-align:right}
+.out{padding:8px 4px;font-variant-numeric:tabular-nums;font-size:16px;min-height:44px;display:flex;align-items:center;justify-content:flex-end}
+.rowname{font-weight:600;font-size:14px}
+.pos{color:var(--good)} .neg{color:var(--bad)} .zero{color:var(--neutral)}
+.res{font-weight:700}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.total .big{font-size:36px;font-weight:800;font-variant-numeric:tabular-nums}
+.total .tag{font-size:14px;font-weight:600}
+.formula{font-size:13px;color:var(--muted);margin-top:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{min-height:44px;padding:8px 14px;font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:420px){ .grid{grid-template-columns:56px repeat(3,minmax(0,1fr));gap:6px} .total .big{font-size:30px} }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tank Variance Calculator</h1>
+  <p class="sub">Compare chart and actual readings per compartment and get the volume difference.</p>
+
+  <div class="card">
+    <div class="seg" role="radiogroup" aria-label="Calculation method">
+      <div><input type="radio" name="mode" id="m-ullage" value="ullage" checked><label for="m-ullage"><b>Ullage</b><span>Multiplier 75</span></label></div>
+      <div><input type="radio" name="mode" id="m-lh" value="lh"><label for="m-lh"><b>Liquid height (LH)</b><span>Multiplier 7.5</span></label></div>
+    </div>
+    <div class="mult">
+      <label for="mult">Multiplier</label>
+      <input type="number" id="mult" inputmode="decimal" step="any" value="75">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="grid-scroll"><div class="grid" id="grid" role="table" aria-label="Compartment readings"></div></div>
+    <div class="actions">
+      <button type="button" id="add">Add compartment</button>
+      <button type="button" id="remove">Remove last</button>
+      <button type="button" id="example">Load example</button>
+      <button type="button" id="clear">Clear</button>
+      <button type="button" id="copy" class="primary">Copy results</button>
+    </div>
+    <div class="formula">Readings are saved automatically in this browser. No account or internet needed.</div>
+  </div>
+
+  <div class="card">
+    <div class="total">
+      <div>
+        <div class="sub" style="margin:0" id="totalLabel">Total ullage difference</div>
+        <div class="big" id="total">0</div>
+      </div>
+      <div class="tag" id="tag"></div>
+    </div>
+    <div class="formula" id="formula"></div>
+  </div>
+</main>
+
+<script>
+(function(){
+  var MODES = {
+    ullage: { title:'Ullage', mult:75, second:'Arrival', formula:'Difference = Chart − Arrival; Result = Difference × multiplier. Positive = gain, negative = shortage.', calc:function(c,s){return c-s;} },
+    lh:     { title:'Liquid height', mult:7.5, second:'Loading', formula:'Difference = Loading − Chart; Result = Difference × multiplier. Positive = gain, negative = shortage.', calc:function(c,s){return s-c;} }
+  };
+  var mode = 'ullage';
+  var count = 3;
+  var data = { ullage: [], lh: [] };
+  var mults = { ullage: 75, lh: 7.5 };
+  var STORE = 'tankcalc.v1';
+  var EX = { ullage: [[30.6,30.4],[26.4,26.2],[31.8,32.2]], lh: [[1794,1784],[1816,1810],[1748,1720]] };
+
+  function save(){
+    try { localStorage.setItem(STORE, JSON.stringify({mode:mode, count:count, data:data, mults:mults})); } catch(e){}
+  }
+  function load(){
+    try {
+      var raw = localStorage.getItem(STORE);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (o && MODES[o.mode]) mode = o.mode;
+      if (o && typeof o.count === 'number') count = Math.max(1, Math.min(12, o.count));
+      if (o && o.data) data = o.data;
+      if (o && o.mults) mults = o.mults;
+    } catch(e){}
+  }
+
+  var grid = document.getElementById('grid');
+  var multEl = document.getElementById('mult');
+
+  function ensure(){
+    ['ullage','lh'].forEach(function(m){
+      while (data[m].length < count) data[m].push({c:'',s:''});
+      data[m].length = count;
+    });
+  }
+  function num(v){ if (v === '' || v === null) return NaN; var n = parseFloat(v); return isNaN(n) ? NaN : n; }
+  function r(n){ return Math.round(n * 10000) / 10000; }
+  function fmt(n, signed){
+    var x = Math.round(n * 100) / 100;
+    var s = x.toLocaleString(undefined, {maximumFractionDigits:2});
+    if (signed && x > 0) s = '+' + s;
+    return s;
+  }
+  function cls(n){ return n > 0 ? 'pos' : (n < 0 ? 'neg' : 'zero'); }
+
+  function build(){
+    ensure();
+    var M = MODES[mode], d = data[mode];
+    var html = '<div class="h"></div>';
+    for (var i = 0; i < count; i++) html += '<div class="h r">Com ' + (i+1) + '</div>';
+    html += '<div class="rowname">Chart</div>';
+    for (i = 0; i < count; i++) html += '<input type="number" inputmode="decimal" step="any" data-k="c" data-i="' + i + '" aria-label="Chart, compartment ' + (i+1) + '" value="' + d[i].c + '">';
+    html += '<div class="rowname">' + M.second + '</div>';
+    for (i = 0; i < count; i++) html += '<input type="number" inputmode="decimal" step="any" data-k="s" data-i="' + i + '" aria-label="' + M.second + ', compartment ' + (i+1) + '" value="' + d[i].s + '">';
+    html += '<div class="rowname">Diff</div>';
+    for (i = 0; i < count; i++) html += '<div class="out" id="diff' + i + '">–</div>';
+    html += '<div class="rowname">Result</div>';
+    for (i = 0; i < count; i++) html += '<div class="out res" id="res' + i + '">–</div>';
+    grid.style.gridTemplateColumns = '';
+    grid.innerHTML = html;
+    grid.style.setProperty('grid-template-columns', 'minmax(56px,70px) repeat(' + count + ', minmax(72px,1fr))');
+    document.getElementById(mode === 'ullage' ? 'm-ullage' : 'm-lh').checked = true;
+    multEl.value = mults[mode];
+    document.getElementById('formula').textContent = M.formula;
+    update();
+  }
+
+  function update(){
+    var M = MODES[mode], d = data[mode], m = num(multEl.value);
+    if (isNaN(m)) m = 0;
+    mults[mode] = multEl.value === '' ? M.mult : m;
+    var total = 0, any = false;
+    for (var i = 0; i < count; i++){
+      var c = num(d[i].c), s = num(d[i].s);
+      var de = document.getElementById('diff' + i), re = document.getElementById('res' + i);
+      if (isNaN(c) || isNaN(s)){
+        de.textContent = '–'; re.textContent = '–'; de.className = 'out'; re.className = 'out res';
+        continue;
+      }
+      var diff = r(M.calc(c, s)), res = r(diff * m);
+      de.textContent = fmt(diff, true); de.className = 'out ' + cls(diff);
+      re.textContent = fmt(res, true); re.className = 'out res ' + cls(res);
+      total += res; any = true;
+    }
+    total = r(total);
+    var t = document.getElementById('total'), tag = document.getElementById('tag');
+    document.getElementById('totalLabel').textContent = 'Total ' + M.title.toLowerCase() + ' difference';
+    t.textContent = any ? fmt(total, true) : '0';
+    t.className = 'big ' + (any ? cls(total) : 'zero');
+    tag.className = 'tag ' + (any ? cls(total) : 'zero');
+    tag.textContent = !any ? '' : (total > 0 ? 'Gain' : (total < 0 ? 'Shortage' : 'Balanced'));
+    save();
+  }
+
+  grid.addEventListener('input', function(e){
+    var el = e.target;
+    if (!el.dataset || el.dataset.k === undefined) return;
+    data[mode][+el.dataset.i][el.dataset.k] = el.value;
+    update();
+  });
+  multEl.addEventListener('input', update);
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=mode]'), function(el){
+    el.addEventListener('change', function(){ mode = el.value; build(); });
+  });
+  document.getElementById('add').onclick = function(){ if (count < 12){ count++; build(); } };
+  document.getElementById('remove').onclick = function(){ if (count > 1){ count--; build(); } };
+  document.getElementById('clear').onclick = function(){ data[mode] = []; build(); };
+  document.getElementById('example').onclick = function(){
+    count = 3; data[mode] = EX[mode].map(function(p){ return {c:String(p[0]), s:String(p[1])}; });
+    mults[mode] = MODES[mode].mult; build();
+  };
+
+  function resultsText(){
+    var M = MODES[mode], d = data[mode], m = num(multEl.value);
+    if (isNaN(m)) m = 0;
+    var lines = ['Tank Variance Calculator - ' + M.title, 'Multiplier: ' + fmt(m, false), ''];
+    lines.push('Compartment | Chart | ' + M.second + ' | Diff | Result');
+    var total = 0;
+    for (var i = 0; i < count; i++){
+      var c = num(d[i].c), s = num(d[i].s);
+      if (isNaN(c) || isNaN(s)) continue;
+      var diff = r(M.calc(c, s)), res = r(diff * m);
+      total += res;
+      lines.push((i+1) + ' | ' + fmt(c, false) + ' | ' + fmt(s, false) + ' | ' + fmt(diff, true) + ' | ' + fmt(res, true));
+    }
+    total = r(total);
+    lines.push('', 'Total: ' + fmt(total, true) + (total > 0 ? ' (Gain)' : (total < 0 ? ' (Shortage)' : ' (Balanced)')));
+    return lines.join('\n');
+  }
+  function fallbackCopy(text, done){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.getElementById('copy').onclick = function(){
+    var btn = this, text = resultsText();
+    var done = function(){ var old = btn.textContent; btn.textContent = 'Copied!'; setTimeout(function(){ btn.textContent = old; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text, done); });
+    } else { fallbackCopy(text, done); }
+  };
+
+  load();
+  build();
+})();
+if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){navigator.serviceWorker.register('sw.js').catch(function(){});}
+</script>
+</body>
+</html>
