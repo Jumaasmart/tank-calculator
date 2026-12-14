@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug live web app in Chrome",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5501/index.html",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "Web: preview (localhost:5501)"
+    }
+  ]
+}

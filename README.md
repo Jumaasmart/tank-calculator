@@ -20,13 +20,16 @@ It then behaves like a normal app and opens full-screen.
 - Use **Load example** to try it, **Add compartment** for more rows, and **Copy results** to paste a summary.
 - Readings are saved automatically in the browser's local storage. Clear them with **Clear**.
 
-No data is sent anywhere — there is no backend, account, or analytics.
+No data is sent anywhere by the calculator itself — there is no backend and no account.
+Optional privacy analytics can be enabled in `analytics.js` by filling in a GoatCounter code
+or Plausible domain. Until you do that, nothing is tracked.
 
 ## Files
 
 - `index.html` — the entire app (HTML, CSS, JavaScript)
 - `manifest.webmanifest` — PWA install metadata
 - `sw.js` — offline cache
+- `analytics.js` — optional privacy analytics config (empty by default)
 - `icon-192.png`, `icon-512.png` — install icons
 
 Native iOS/Android versions live in the `tank-calculator-app` project.

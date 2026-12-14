@@ -1,0 +1,31 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Web: preview (localhost:5501)",
+      "type": "shell",
+      "command": "python3 -m http.server 5501",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Web: sync from app source",
+      "type": "shell",
+      "command": "cp ../tank-calculator-app/www/index.html ../tank-calculator-app/www/sw.js ../tank-calculator-app/www/analytics.js ../tank-calculator-app/www/manifest.webmanifest ../tank-calculator-app/www/icon-192.png ../tank-calculator-app/www/icon-512.png .",
+      "problemMatcher": []
+    },
+    {
+      "label": "Web: publish to GitHub Pages",
+      "type": "shell",
+      "command": "git add -A && (git commit -m \"Update web app\" || true) && git push",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Web: push only",
+      "type": "shell",
+      "command": "git push",
+      "problemMatcher": []
+    }
+  ]
+}
