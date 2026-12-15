@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Tank Variance Calculator</title>
+<title>DANJUMA ULLAGE CALCULATOR</title>
 <script src="analytics.js" defer></script>
 <style>
 :root{
@@ -67,7 +67,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 </head>
 <body>
 <main>
-  <h1>Tank Variance Calculator</h1>
+  <h1>DANJUMA ULLAGE CALCULATOR</h1>
   <p class="sub">Compare chart and actual readings per compartment and get the volume difference.</p>
 
   <div class="card">
@@ -222,7 +222,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   function resultsText(){
     var M = MODES[mode], d = data[mode], m = num(multEl.value);
     if (isNaN(m)) m = 0;
-    var lines = ['Tank Variance Calculator - ' + M.title, 'Multiplier: ' + fmt(m, false), ''];
+    var lines = ['DANJUMA ULLAGE CALCULATOR - ' + M.title, 'Multiplier: ' + fmt(m, false), ''];
     lines.push('Compartment | Chart | ' + M.second + ' | Diff | Result');
     var total = 0;
     for (var i = 0; i < count; i++){

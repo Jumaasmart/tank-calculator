@@ -2,7 +2,7 @@
  * Privacy-friendly analytics (optional).
  *
  * Fill in ONE of the values below, then publish. Leave both empty to disable.
- *   goatcounter:     your GoatCounter code, e.g. 'tankcalc'  -> https://tankcalc.goatcounter.com/count
+ *   goatcounter:     your GoatCounter code, e.g. 'danjuma'  -> https://danjuma.goatcounter.com/count
  *   plausibleDomain: your Plausible domain, e.g. 'my-site.com'
  *
  * Nothing is sent from localhost or from inside the native iOS/Android apps.
